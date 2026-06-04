@@ -1,0 +1,93 @@
+local TweenService = game:GetService("TweenService")
+
+-- Создание GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "KurbyHubGui"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local background = Instance.new("Frame")
+background.Size = UDim2.new(1, 0, 1, 0)
+background.BackgroundColor3 = Color3.fromRGB(8, 8, 12)
+background.BorderSizePixel = 0
+background.Parent = screenGui
+
+local mainContainer = Instance.new("Frame")
+mainContainer.Size = UDim2.new(0.6, 0, 0.4, 0)
+mainContainer.Position = UDim2.new(0.2, 0, 0.3, 0)
+mainContainer.BackgroundTransparency = 1
+mainContainer.Parent = background
+
+-- Заголовок
+local title = Instance.new("TextLabel", mainContainer)
+title.Size = UDim2.new(1, 0, 0.2, 0)
+title.BackgroundTransparency = 1
+title.Text = "Kurby Hub"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 80
+
+-- Полоска
+local barContainer = Instance.new("Frame", mainContainer)
+barContainer.Size = UDim2.new(0.8, 0, 0, 15)
+barContainer.Position = UDim2.new(0.1, 0, 0.5, 0)
+barContainer.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+barContainer.BorderSizePixel = 0
+Instance.new("UICorner", barContainer).CornerRadius = UDim.new(1, 0)
+
+local progressBar = Instance.new("Frame", barContainer)
+progressBar.Size = UDim2.new(0, 0, 1, 0)
+progressBar.BackgroundColor3 = Color3.fromRGB(0, 255, 200)
+progressBar.BorderSizePixel = 0
+Instance.new("UICorner", progressBar).CornerRadius = UDim.new(1, 0)
+
+-- Текст процентов
+local percentText = Instance.new("TextLabel", barContainer)
+percentText.Size = UDim2.new(1, 0, 0, 40)
+percentText.Position = UDim2.new(0, 0, 1, 5)
+percentText.BackgroundTransparency = 1
+percentText.Text = "0.0%"
+percentText.TextColor3 = Color3.fromRGB(200, 200, 200)
+percentText.Font = Enum.Font.RobotoMono
+percentText.TextSize = 20
+
+-- Фейковые процессы
+local statusText = Instance.new("TextLabel", barContainer)
+statusText.Size = UDim2.new(1, 0, 0, 30)
+statusText.Position = UDim2.new(0, 0, 1, 40)
+statusText.BackgroundTransparency = 1
+statusText.Text = "Initializing..."
+statusText.TextColor3 = Color3.fromRGB(100, 100, 150)
+statusText.Font = Enum.Font.Code
+statusText.TextSize = 16
+
+local tasks = {"Loading Parts...", "Injecting RemoteEvents...", "Hooking Functions...", "Bypassing Anticheat...", "Optimizing Scripts...", "Finalizing..."}
+
+-- Анимация
+task.spawn(function()
+    while true do
+        progressBar.Size = UDim2.new(0, 0, 1, 0)
+        
+        for i = 0.1, 100, 0.1 do
+            percentText.Text = string.format("%.1f%%", i)
+            
+            -- Выбор фейкового статуса каждые 5%
+            if i % 5 == 0 then
+                statusText.Text = tasks[math.random(1, #tasks)]
+            end
+            
+            -- Плавный рывок полоски
+            local targetWidth = (i / 100)
+            TweenService:Create(progressBar, TweenInfo.new(0.5), {Size = UDim2.new(targetWidth, 0, 1, 0)}):Play()
+            
+            -- Условие замедления: если больше 50%, ждем 30 секунд, иначе 0.5 секунды
+            if i > 50 then
+                task.wait(30)
+            else
+                task.wait(0.5)
+            end
+        end
+        task.wait(1)
+    end
+end)
